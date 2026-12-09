@@ -5612,5 +5612,9 @@
     "GLYCINE EXTRA PURE is not on the REACH Candidate List": "Глицин экстра чистый не включён в список кандидатов REACH",
     "Water: 25 g/100ml @ 250C": "Вода: 25 г/100 мл при 25 °C",
     "GLYCINE EXTRA PURE is not on the REACH Annex XIV List": "Глицин экстра чистый не включён в список приложения XIV REACH",
-    "75.07 g/mol": "75,07 г/моль"
+    "75.07 g/mol": "75,07 г/моль",
+    "GLYCINE AR/ACS is not on the REACH Annex XIV List": "ГЛИЦИН AR/ACS не включён в Приложение XIV к REACH",
+    "GLYCINE AR/ACS is not on the REACH Candidate List": "ГЛИЦИН AR/ACS не включён в Предварительный список REACH",
+    "GLYCINE AR/ACS": "ГЛИЦИН AR/ACS",
+    "GLYCINE AR/ACS MSDS": "Паспорт безопасности ГЛИЦИНА AR/ACS"
 }
