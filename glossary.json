@@ -5616,5 +5616,8 @@
     "GLYCINE AR/ACS is not on the REACH Annex XIV List": "ГЛИЦИН AR/ACS не включён в Приложение XIV к REACH",
     "GLYCINE AR/ACS is not on the REACH Candidate List": "ГЛИЦИН AR/ACS не включён в Предварительный список REACH",
     "GLYCINE AR/ACS": "ГЛИЦИН AR/ACS",
-    "GLYCINE AR/ACS MSDS": "Паспорт безопасности ГЛИЦИНА AR/ACS"
+    "GLYCINE AR/ACS MSDS": "Паспорт безопасности ГЛИЦИНА AR/ACS",
+    "GLYCINE MOLECULAR BIOLOGY GRADE is not on the REACH Annex XIV List": "Глицин молекулярно-биологической степени чистоты не включён в Приложение XIV REACH",
+    "GLYCINE MOLECULAR BIOLOGY GRADE is not on the REACH Candidate List": "Глицин молекулярно-биологической степени чистоты не включён в Предварительный список REACH",
+    "GLYCINE MOLECULAR BIOLOGY GRADE": "Глицин молекулярно-биологической степени чистоты"
 }
