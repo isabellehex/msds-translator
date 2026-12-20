@@ -584,7 +584,7 @@ with tab_main:
         if not st.session_state.raw_text:
             st.warning("Сначала загрузите файл или вставьте исходный текст.")
         else:
-                st.session_state.translated_text = ""
+            st.session_state.translated_text = ""
             with st.spinner("Загрузка глоссария и перевод только новых коротких фраз..."):
                 st.session_state.current_glossary_cache = get_and_update_glossary(
                     st.session_state.raw_text,
