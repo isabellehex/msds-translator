@@ -16,7 +16,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 # --- Настройка страницы ---
 st.set_page_config(
     page_title="MSDS Yandex AI Studio Pro",
-    page_icon="🧪",
+    page_icon="",
     layout="wide"
 )
 
@@ -198,10 +198,10 @@ def get_and_update_glossary(raw_text: str, folder_id: str, api_key: str, github_
     unknown_candidates = [cand for cand in all_candidates if cand not in current_glossary]
     
     if not unknown_candidates:
-        st.success("🎉 Полное совпадение со словарём! В документе нет новых фраз. Расход токенов: 0 рублей.")
+        st.success(" Полное совпадение со словарём! В документе нет новых фраз. Расход токенов: 0 рублей.")
         return current_glossary
 
-    st.info(f"🕵️‍♂️ Найдено {len(unknown_candidates)} новых уникальных фраз. Отправляем на экономичный перевод...")
+    st.info(f" Найдено {len(unknown_candidates)} новых уникальных фраз. Отправляем на экономичный перевод...")
     
     client = openai.OpenAI(
         api_key=api_key,
@@ -253,7 +253,7 @@ def get_and_update_glossary(raw_text: str, folder_id: str, api_key: str, github_
                 repo.update_file(contents.path, commit_message, updated_content, contents.sha, branch=TARGET_BRANCH)
             else:
                 repo.create_file(file_path, commit_message, updated_content, branch=TARGET_BRANCH)
-            st.success(f"🧠 База знаний успешно расширена и сохранена в ветку {TARGET_BRANCH}!")
+            st.success(f" База знаний успешно расширена и сохранена в ветку {TARGET_BRANCH}!")
         except Exception as e:
             st.error(f"Не удалось отправить коммит на GitHub: {e}")
 
@@ -478,7 +478,7 @@ def render_glossary_tab():
         # Исправлено: use_container_width=True заменено на width='stretch'
         edited_df = st.data_editor(data_list, width='stretch', num_rows="dynamic")
         
-        if st.button("💾 Сохранить изменения в словаре", type="primary"):
+        if st.button(" Сохранить изменения в словаре", type="primary"):
             updated_dict = {row["Оригинал (English)"]: row["Перевод (Russian)"] for row in edited_df if row["Оригинал (English)"]}
             new_content = json.dumps(updated_dict, ensure_ascii=False, indent=4)
             
@@ -510,10 +510,10 @@ def reset_state():
     st.session_state.current_glossary_cache = {}
 
 # --- Основной Интерфейс ---
-st.title("🧪 MSDS Translator — Premium AI Studio")
+st.title(" MSDS Translator — Premium AI Studio")
 
 # Разбиваем на две вкладки
-tab_main, tab_glossary = st.tabs(["🔄 Переводчик MSDS", "📚 Редактор глоссария"])
+tab_main, tab_glossary = st.tabs([" Переводчик MSDS", " Редактор глоссария"])
 
 with tab_main:
     st.sidebar.header("Параметры продукта")
@@ -548,58 +548,43 @@ with tab_main:
 
     st.divider()
 
-    # --- ШАГ 2 ---
-    st.header("Шаг 2: Выравнивание и нормализация табличной структуры")
-    st.caption("Автоматически сверяется с глоссарием на GitHub, добавляет новые заголовки и выравнивает текст.")
+    # --- ШАГ 2: полный автоматический конвейер ---
+    st.header("Шаг 2: Перевод и сборка документа")
+    st.caption("Одна кнопка синхронизирует глоссарий, переводит новые фразы и собирает документ.")
 
-    # Исправлено: use_container_width=True заменено на width='stretch'
-    if st.button("🔧 Запустить интеллектуальный анализ", type="secondary", width='stretch'):
-        if st.session_state.raw_text:
-            with st.spinner("Синхронизация с базой знаний Git и перевод неизвестных фраз..."):
+    if st.button("Подготовить перевод", type="primary", width='stretch'):
+        if not st.session_state.raw_text:
+            st.warning("Сначала загрузите файл или вставьте исходный текст.")
+        else:
+            st.session_state.translated_text = ""
+            with st.spinner("Синхронизация глоссария и перевод новых фраз..."):
                 st.session_state.current_glossary_cache = get_and_update_glossary(
-                    st.session_state.raw_text, 
-                    FOLDER_ID, 
-                    API_KEY, 
+                    st.session_state.raw_text,
+                    FOLDER_ID,
+                    API_KEY,
                     GITHUB_TOKEN,
                     GITHUB_REPO
                 )
-            st.success("База знаний обновлена! Все фразы текущего документа теперь есть в кэше.")
-        else:
-            st.warning("Сначала загрузите или вставьте исходный текст на Шаге 1.")
 
-    st.divider()
-
-    # --- ШАГ 3 ---
-    st.header("Шаг 3: Мгновенная сборка перевода из кэша (0 рублей)")
-    st.caption("Документ собирается локально без повторных обращений к нейросети.")
-
-    # Исправлено: use_container_width=True заменено на width='stretch'
-    if st.button("🚀 Собрать готовый документ", type="primary", width='stretch'):
-        if not st.session_state.current_glossary_cache:
-            with st.spinner("Загрузка активного словаря..."):
-                st.session_state.current_glossary_cache = get_and_update_glossary(
-                    st.session_state.raw_text, FOLDER_ID, API_KEY, GITHUB_TOKEN, GITHUB_REPO
-                )
-        
-        if st.session_state.current_glossary_cache:
-            with st.spinner("Локальная сборка ГОСТ-структуры..."):
-                st.session_state.translated_text = assemble_translated_document(
-                    st.session_state.raw_text, 
-                    st.session_state.current_glossary_cache, 
-                    product_name_ru
-                )
-            st.success("Документ успешно собран!")
-        else:
-            st.warning("Не удалось подготовить кэш для сборки. Выполните Шаг 2.")
+            if st.session_state.current_glossary_cache:
+                with st.spinner("Сборка перевода и оформление документа..."):
+                    st.session_state.translated_text = assemble_translated_document(
+                        st.session_state.raw_text,
+                        st.session_state.current_glossary_cache,
+                        product_name_ru
+                    )
+                st.success("Перевод собран. Ниже можно скачать документ Word.")
+            else:
+                st.error("Не удалось загрузить или подготовить глоссарий. Проверьте настройки GitHub и Yandex.")
 
     if st.session_state.translated_text:
-        with st.expander("Предпросмотр готового перевода Markdown (Шаг 3)", expanded=True):
+        with st.expander("Предпросмотр готового перевода", expanded=True):
             st.markdown(st.session_state.translated_text)
 
     st.divider()
 
-    # --- ШАГ 4 ---
-    st.header("Шаг 4: Экспорт в Word")
+    # --- ШАГ 3 ---
+    st.header("Шаг 3: Скачать документ")
 
     if st.session_state.translated_text:
         if "Ошибка" not in st.session_state.translated_text:
@@ -613,7 +598,7 @@ with tab_main:
                 width='stretch'
             )
     else:
-        st.info("Кнопка скачивания появится здесь, когда Шаг 3 будет успешно выполнен.")
+        st.info("Кнопка скачивания появится здесь после подготовки перевода.")
 
 with tab_glossary:
     render_glossary_tab()
