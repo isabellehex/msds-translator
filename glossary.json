@@ -6668,5 +6668,15 @@
     "SODIUM FORMALDEHYDE SULFOXYLATE": "СУЛЬФОКСИЛАТ ФОРМАЛЬДЕГИДА НАТРИЯ",
     "SODIUM FORMALDEHYDE SULFOXYLATE HYDRATE Extra Pure is not on the REACH Annex XIV List": "ГИДРАТ СУЛЬФОКСИЛАТА ФОРМАЛЬДЕГИДА НАТРИЯ Особо чистый не включён в Приложение XIV к REACH",
     "SODIUM FORMALDEHYDE SULFOXYLATE HYDRATE Extra Pure is not on the REACH Candidate List": "ГИДРАТ СУЛЬФОКСИЛАТА ФОРМАЛЬДЕГИДА НАТРИЯ Особо чистый не включён в Предварительный список REACH",
-    "HYDRATE EXTRA PURE MSDS": "ГИДРАТ ОСОБО ЧИСТЫЙ паспорт безопасности вещества"
+    "HYDRATE EXTRA PURE MSDS": "ГИДРАТ ОСОБО ЧИСТЫЙ паспорт безопасности вещества",
+    "TM": "ТМ",
+    "SODIUM": "Натрий",
+    "SULFOXYLATE": "Сульфоксилат",
+    "CAS  No": "Номер CAS",
+    "PURE  MSDS": "Паспорт безопасности чистого вещества",
+    "EXTRA": "Экстра",
+    "Suspected of causing genetic defects": "Предполагается, что вызывает генетические дефекты",
+    "MATERIAL  SAFETY  DATA  SHEET  (MSDS)": "Паспорт безопасности материала (MSDS)",
+    "SPAN": "SPAN",
+    "FORMALDEHYDE": "Формальдегид"
 }
