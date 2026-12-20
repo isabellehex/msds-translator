@@ -6,7 +6,7 @@ import re
 import os
 import zipfile
 import json
-from collections import Counter
+from difflib import SequenceMatcher
 import xml.etree.ElementTree as ET
 import github  # Изменено для нового формата Auth
 from github import Github
@@ -42,29 +42,61 @@ def clean_inline_duplicate(text: str) -> str:
         return text[:mid].strip()
     return text
 
-def remove_repeated_page_lines(pages: list[str]) -> list[str]:
-    """Удаляет повторяющиеся явные колонтитулы, не затрагивая повторяющиеся фразы документа."""
+def remove_repeated_page_lines(pages: list[str], pdf_pages) -> list[str]:
+    """Удаляет похожие строки, повторяющиеся именно в верхней/нижней зоне PDF-страниц."""
     if len(pages) < 2:
         return pages
-    page_lines = [[line.strip() for line in page.splitlines()] for page in pages]
-    edge_lines = Counter()
-    pipe_lines = Counter()
-    for lines in page_lines:
-        nonempty = [line for line in lines if line]
-        for line in set(nonempty[:4] + nonempty[-4:]):
-            edge_lines[line] += 1
-        for line in set(nonempty):
-            if line.count("|") >= 2:
-                pipe_lines[line] += 1
-    threshold = max(2, (len(pages) + 1) // 2)
-    repeated = {
-        line for line, count in edge_lines.items()
-        if count >= threshold and ("|" in line or re.search(r"\bwww\.|https?://", line, re.IGNORECASE))
-    }
-    # PDF layout extraction may place a running header below the first few lines.
-    # Repeated pipe-delimited lines are safe to remove anywhere; ordinary prose is preserved.
-    repeated.update(line for line, count in pipe_lines.items() if count >= 2)
-    return ["\n".join(line for line in lines if line not in repeated) for lines in page_lines]
+
+    def normalize(value: str) -> str:
+        return re.sub(r"[^\w]+", " ", value.casefold()).strip()
+
+    edge_lines_by_page = []
+    for page in pdf_pages:
+        words = page.extract_words() or []
+        height = float(page.height)
+        top_words = [word for word in words if float(word["top"]) <= height * 0.12]
+        bottom_words = [word for word in words if float(word["bottom"]) >= height * 0.88]
+
+        def lines_from_words(selected):
+            grouped = {}
+            for word in selected:
+                row = round(float(word["top"]) / 4) * 4
+                grouped.setdefault(row, []).append(word)
+            return [" ".join(word["text"] for word in sorted(row, key=lambda item: float(item["x0"])))
+                    for _, row in sorted(grouped.items())]
+
+        edge_lines_by_page.append(lines_from_words(top_words) + lines_from_words(bottom_words))
+
+    repeated_edge_lines = []
+    for page_index, edge_lines in enumerate(edge_lines_by_page):
+        for line in edge_lines:
+            normalized = normalize(line)
+            if len(normalized) < 8:
+                continue
+            matching_pages = 0
+            for other_index, other_lines in enumerate(edge_lines_by_page):
+                if other_index == page_index:
+                    continue
+                if any(SequenceMatcher(None, normalized, normalize(other)).ratio() >= 0.78
+                       for other in other_lines):
+                    matching_pages += 1
+                    break
+            if matching_pages:
+                repeated_edge_lines.append(normalized)
+
+    cleaned = []
+    for page_text in pages:
+        kept = []
+        for line in page_text.splitlines():
+            normalized = normalize(line)
+            is_running_header = any(
+                SequenceMatcher(None, normalized, edge_line).ratio() >= 0.78
+                for edge_line in repeated_edge_lines
+            )
+            if not is_running_header:
+                kept.append(line)
+        cleaned.append("\n".join(kept))
+    return cleaned
 
 def extract_raw_xml_text_from_zip(file_bytes) -> str:
     """Глубокое извлечение текста из DOCX, включая текстовые поля и фигуры."""
@@ -593,7 +625,7 @@ with tab_main:
                 try:
                     with pdfplumber.open(io.BytesIO(uploaded_file.read())) as pdf:
                         extracted_pages = [page.extract_text(layout=True) or "" for page in pdf.pages]
-                    extracted_pages = remove_repeated_page_lines(extracted_pages)
+                        extracted_pages = remove_repeated_page_lines(extracted_pages, pdf.pages)
                     st.session_state.raw_text = "\n\n".join(page for page in extracted_pages if page.strip())
                     if not st.session_state.raw_text.strip():
                         st.warning("Не удалось извлечь текст из PDF. Возможно, это скан; для него потребуется OCR.")
