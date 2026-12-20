@@ -43,7 +43,7 @@ def clean_inline_duplicate(text: str) -> str:
     return text
 
 def remove_repeated_page_lines(pages: list[str]) -> list[str]:
-    """Удаляет повторяющиеся строки только в верхней и нижней зонах страниц PDF."""
+    """Удаляет повторяющиеся явные колонтитулы, не затрагивая повторяющиеся фразы документа."""
     if len(pages) < 2:
         return pages
     page_lines = [[line.strip() for line in page.splitlines()] for page in pages]
@@ -55,7 +55,7 @@ def remove_repeated_page_lines(pages: list[str]) -> list[str]:
     threshold = max(2, (len(pages) + 1) // 2)
     repeated = {
         line for line, count in edge_lines.items()
-        if count >= threshold and ("|" in line or len(line) < 120)
+        if count >= threshold and ("|" in line or re.search(r"\bwww\.|https?://", line, re.IGNORECASE))
     }
     return ["\n".join(line for line in lines if line not in repeated) for lines in page_lines]
 
@@ -312,7 +312,14 @@ def assemble_translated_document(text: str, glossary: dict, product_name_ru: str
         c_clean = chunk.strip()
         if is_technical_garbage(c_clean):
             return c_clean
-        return glossary.get(c_clean, c_clean)
+        translated = glossary.get(c_clean)
+        if translated is None:
+            normalized_key = c_clean.casefold()
+            translated = next(
+                (value for key, value in glossary.items() if isinstance(key, str) and key.strip().casefold() == normalized_key),
+                None
+            )
+        return translated.strip() if isinstance(translated, str) and translated.strip() else c_clean
 
     for line in text.split('\n'):
         line_str = line.strip()
