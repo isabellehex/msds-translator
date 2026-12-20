@@ -343,6 +343,7 @@ def assemble_translated_document(text: str, glossary: dict, product_name_ru: str
     """
     cleaned_lines = []
     seen_sections = set()
+    has_started_sections = False
     stop_words = ['www.', 'http', 'safety data sheet', 'material safety data sheet']
     
     def translate_chunk(chunk: str) -> str:
@@ -370,6 +371,13 @@ def assemble_translated_document(text: str, glossary: dict, product_name_ru: str
             continue
 
         parsed = parse_line(line_str)
+
+        # Исходные титульные блоки, дублирующие шапку создаваемого Word-файла,
+        # пропускаем до первого главного раздела SDS.
+        if parsed["type"] == "section":
+            has_started_sections = True
+        elif not has_started_sections:
+            continue
         
         # 1. Сборка главных разделов
         if parsed["type"] == "section":
