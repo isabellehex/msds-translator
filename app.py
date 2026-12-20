@@ -6,6 +6,7 @@ import re
 import os
 import zipfile
 import json
+from collections import Counter
 import xml.etree.ElementTree as ET
 import github  # Изменено для нового формата Auth
 from github import Github
@@ -40,6 +41,19 @@ def clean_inline_duplicate(text: str) -> str:
     if len(text) % 2 == 0 and text[:mid] == text[mid:]:
         return text[:mid].strip()
     return text
+
+def remove_repeated_page_lines(pages: list[str]) -> list[str]:
+    """Удаляет строки, повторяющиеся на большинстве страниц PDF (обычно колонтитулы)."""
+    if len(pages) < 2:
+        return pages
+    page_lines = [[line.strip() for line in page.splitlines()] for page in pages]
+    page_counts = Counter(line for lines in page_lines for line in set(lines) if line)
+    threshold = max(2, (len(pages) + 1) // 2)
+    repeated = {
+        line for line, count in page_counts.items()
+        if count >= threshold and ("|" in line or len(line) < 120)
+    }
+    return ["\n".join(line for line in lines if line not in repeated) for lines in page_lines]
 
 def extract_raw_xml_text_from_zip(file_bytes) -> str:
     """Глубокое извлечение текста из DOCX, включая текстовые поля и фигуры."""
@@ -560,7 +574,8 @@ with tab_main:
             elif uploaded_file.name.endswith(".pdf"):
                 try:
                     with pdfplumber.open(io.BytesIO(uploaded_file.read())) as pdf:
-                        extracted_pages = [page.extract_text(layout=True) or "" for page in pdf.pages]
+                    extracted_pages = [page.extract_text(layout=True) or "" for page in pdf.pages]
+                    extracted_pages = remove_repeated_page_lines(extracted_pages)
                     st.session_state.raw_text = "\n\n".join(page for page in extracted_pages if page.strip())
                     if not st.session_state.raw_text.strip():
                         st.warning("Не удалось извлечь текст из PDF. Возможно, это скан; для него потребуется OCR.")
