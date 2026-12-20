@@ -574,7 +574,7 @@ with tab_main:
             elif uploaded_file.name.endswith(".pdf"):
                 try:
                     with pdfplumber.open(io.BytesIO(uploaded_file.read())) as pdf:
-                    extracted_pages = [page.extract_text(layout=True) or "" for page in pdf.pages]
+                        extracted_pages = [page.extract_text(layout=True) or "" for page in pdf.pages]
                     extracted_pages = remove_repeated_page_lines(extracted_pages)
                     st.session_state.raw_text = "\n\n".join(page for page in extracted_pages if page.strip())
                     if not st.session_state.raw_text.strip():
