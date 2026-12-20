@@ -548,58 +548,43 @@ with tab_main:
 
     st.divider()
 
-    # --- ШАГ 2 ---
-    st.header("Шаг 2: Выравнивание и нормализация табличной структуры")
-    st.caption("Автоматически сверяется с глоссарием на GitHub, добавляет новые заголовки и выравнивает текст.")
+    # --- ШАГ 2: полный автоматический конвейер ---
+    st.header("Шаг 2: Перевод и сборка документа")
+    st.caption("Одна кнопка синхронизирует глоссарий, переводит новые фразы и собирает документ.")
 
-    # Исправлено: use_container_width=True заменено на width='stretch'
-    if st.button(" Запустить интеллектуальный анализ", type="secondary", width='stretch'):
-        if st.session_state.raw_text:
-            with st.spinner("Синхронизация с базой знаний Git и перевод неизвестных фраз..."):
+    if st.button("Подготовить перевод", type="primary", width='stretch'):
+        if not st.session_state.raw_text:
+            st.warning("Сначала загрузите файл или вставьте исходный текст.")
+        else:
+            st.session_state.translated_text = ""
+            with st.spinner("Синхронизация глоссария и перевод новых фраз..."):
                 st.session_state.current_glossary_cache = get_and_update_glossary(
-                    st.session_state.raw_text, 
-                    FOLDER_ID, 
-                    API_KEY, 
+                    st.session_state.raw_text,
+                    FOLDER_ID,
+                    API_KEY,
                     GITHUB_TOKEN,
                     GITHUB_REPO
                 )
-            st.success("База знаний обновлена! Все фразы текущего документа теперь есть в кэше.")
-        else:
-            st.warning("Сначала загрузите или вставьте исходный текст на Шаге 1.")
 
-    st.divider()
-
-    # --- ШАГ 3 ---
-    st.header("Шаг 3: Мгновенная сборка перевода из кэша (0 рублей)")
-    st.caption("Документ собирается локально без повторных обращений к нейросети.")
-
-    # Исправлено: use_container_width=True заменено на width='stretch'
-    if st.button(" Собрать готовый документ", type="primary", width='stretch'):
-        if not st.session_state.current_glossary_cache:
-            with st.spinner("Загрузка активного словаря..."):
-                st.session_state.current_glossary_cache = get_and_update_glossary(
-                    st.session_state.raw_text, FOLDER_ID, API_KEY, GITHUB_TOKEN, GITHUB_REPO
-                )
-        
-        if st.session_state.current_glossary_cache:
-            with st.spinner("Локальная сборка ГОСТ-структуры..."):
-                st.session_state.translated_text = assemble_translated_document(
-                    st.session_state.raw_text, 
-                    st.session_state.current_glossary_cache, 
-                    product_name_ru
-                )
-            st.success("Документ успешно собран!")
-        else:
-            st.warning("Не удалось подготовить кэш для сборки. Выполните Шаг 2.")
+            if st.session_state.current_glossary_cache:
+                with st.spinner("Сборка перевода и оформление документа..."):
+                    st.session_state.translated_text = assemble_translated_document(
+                        st.session_state.raw_text,
+                        st.session_state.current_glossary_cache,
+                        product_name_ru
+                    )
+                st.success("Перевод собран. Ниже можно скачать документ Word.")
+            else:
+                st.error("Не удалось загрузить или подготовить глоссарий. Проверьте настройки GitHub и Yandex.")
 
     if st.session_state.translated_text:
-        with st.expander("Предпросмотр готового перевода Markdown (Шаг 3)", expanded=True):
+        with st.expander("Предпросмотр готового перевода", expanded=True):
             st.markdown(st.session_state.translated_text)
 
     st.divider()
 
-    # --- ШАГ 4 ---
-    st.header("Шаг 4: Экспорт в Word")
+    # --- ШАГ 3 ---
+    st.header("Шаг 3: Скачать документ")
 
     if st.session_state.translated_text:
         if "Ошибка" not in st.session_state.translated_text:
@@ -613,7 +598,7 @@ with tab_main:
                 width='stretch'
             )
     else:
-        st.info("Кнопка скачивания появится здесь, когда Шаг 3 будет успешно выполнен.")
+        st.info("Кнопка скачивания появится здесь после подготовки перевода.")
 
 with tab_glossary:
     render_glossary_tab()
