@@ -612,7 +612,7 @@ with tab_main:
     product_cas = st.sidebar.text_input("Номер CAS:", value="77-99-6")
 
     # --- ШАГ 1 ---
-    st.header("Шаг 1: Загрузка исходного MSDS (EN)")
+    st.header("Исходный документ")
     input_method = st.radio("Способ загрузки:", ("Загрузить файл (DOCX / PDF / TXT)", "Вставить текст вручную"), on_change=reset_state)
 
     if input_method == "Вставить текст вручную":
@@ -650,10 +650,10 @@ with tab_main:
     st.divider()
 
     # --- ШАГ 2: полный автоматический конвейер ---
-    st.header("Шаг 2: Перевод и сборка документа")
-    st.caption("Одна кнопка синхронизирует глоссарий, переводит новые фразы и собирает документ.")
+    st.header("Подготовка перевода")
+    st.caption("Введите название и CAS, выберите документ и запустите весь процесс одной кнопкой.")
 
-    if st.button("Подготовить перевод", type="primary", width='stretch'):
+    if st.button("Обработать документ", type="primary", width='stretch'):
         if not st.session_state.raw_text:
             st.warning("Сначала загрузите файл или вставьте исходный текст.")
         else:
@@ -686,14 +686,14 @@ with tab_main:
     st.divider()
 
     # --- ШАГ 3 ---
-    st.header("Шаг 3: Скачать документ")
+    st.header("Готовый документ")
 
     if st.session_state.translated_text:
         if "Ошибка" not in st.session_state.translated_text:
             docx_data = make_formatted_docx(st.session_state.translated_text, product_name_ru, product_cas)
             # Исправлено: use_container_width=True заменено на width='stretch'
             st.download_button(
-                label="Скачать отформатированный файл WORD (.docx)",
+                label="Скачать готовый Word-файл",
                 data=docx_data,
                 file_name=st.session_state.file_name_output if st.session_state.file_name_output.endswith(".docx") else f"{st.session_state.file_name_output}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
