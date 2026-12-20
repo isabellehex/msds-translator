@@ -43,14 +43,18 @@ def clean_inline_duplicate(text: str) -> str:
     return text
 
 def remove_repeated_page_lines(pages: list[str]) -> list[str]:
-    """Удаляет строки, повторяющиеся на большинстве страниц PDF (обычно колонтитулы)."""
+    """Удаляет повторяющиеся строки только в верхней и нижней зонах страниц PDF."""
     if len(pages) < 2:
         return pages
     page_lines = [[line.strip() for line in page.splitlines()] for page in pages]
-    page_counts = Counter(line for lines in page_lines for line in set(lines) if line)
+    edge_lines = Counter()
+    for lines in page_lines:
+        nonempty = [line for line in lines if line]
+        for line in set(nonempty[:4] + nonempty[-4:]):
+            edge_lines[line] += 1
     threshold = max(2, (len(pages) + 1) // 2)
     repeated = {
-        line for line, count in page_counts.items()
+        line for line, count in edge_lines.items()
         if count >= threshold and ("|" in line or len(line) < 120)
     }
     return ["\n".join(line for line in lines if line not in repeated) for lines in page_lines]
