@@ -48,15 +48,22 @@ def remove_repeated_page_lines(pages: list[str]) -> list[str]:
         return pages
     page_lines = [[line.strip() for line in page.splitlines()] for page in pages]
     edge_lines = Counter()
+    pipe_lines = Counter()
     for lines in page_lines:
         nonempty = [line for line in lines if line]
         for line in set(nonempty[:4] + nonempty[-4:]):
             edge_lines[line] += 1
+        for line in set(nonempty):
+            if line.count("|") >= 2:
+                pipe_lines[line] += 1
     threshold = max(2, (len(pages) + 1) // 2)
     repeated = {
         line for line, count in edge_lines.items()
         if count >= threshold and ("|" in line or re.search(r"\bwww\.|https?://", line, re.IGNORECASE))
     }
+    # PDF layout extraction may place a running header below the first few lines.
+    # Repeated pipe-delimited lines are safe to remove anywhere; ordinary prose is preserved.
+    repeated.update(line for line, count in pipe_lines.items() if count >= 2)
     return ["\n".join(line for line in lines if line not in repeated) for lines in page_lines]
 
 def extract_raw_xml_text_from_zip(file_bytes) -> str:
