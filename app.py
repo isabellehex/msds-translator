@@ -16,7 +16,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 # --- Настройка страницы ---
 st.set_page_config(
     page_title="MSDS Yandex AI Studio Pro",
-    page_icon="🧪",
+    page_icon="",
     layout="wide"
 )
 
@@ -198,10 +198,10 @@ def get_and_update_glossary(raw_text: str, folder_id: str, api_key: str, github_
     unknown_candidates = [cand for cand in all_candidates if cand not in current_glossary]
     
     if not unknown_candidates:
-        st.success("🎉 Полное совпадение со словарём! В документе нет новых фраз. Расход токенов: 0 рублей.")
+        st.success(" Полное совпадение со словарём! В документе нет новых фраз. Расход токенов: 0 рублей.")
         return current_glossary
 
-    st.info(f"🕵️‍♂️ Найдено {len(unknown_candidates)} новых уникальных фраз. Отправляем на экономичный перевод...")
+    st.info(f" Найдено {len(unknown_candidates)} новых уникальных фраз. Отправляем на экономичный перевод...")
     
     client = openai.OpenAI(
         api_key=api_key,
@@ -253,7 +253,7 @@ def get_and_update_glossary(raw_text: str, folder_id: str, api_key: str, github_
                 repo.update_file(contents.path, commit_message, updated_content, contents.sha, branch=TARGET_BRANCH)
             else:
                 repo.create_file(file_path, commit_message, updated_content, branch=TARGET_BRANCH)
-            st.success(f"🧠 База знаний успешно расширена и сохранена в ветку {TARGET_BRANCH}!")
+            st.success(f" База знаний успешно расширена и сохранена в ветку {TARGET_BRANCH}!")
         except Exception as e:
             st.error(f"Не удалось отправить коммит на GitHub: {e}")
 
@@ -478,7 +478,7 @@ def render_glossary_tab():
         # Исправлено: use_container_width=True заменено на width='stretch'
         edited_df = st.data_editor(data_list, width='stretch', num_rows="dynamic")
         
-        if st.button("💾 Сохранить изменения в словаре", type="primary"):
+        if st.button(" Сохранить изменения в словаре", type="primary"):
             updated_dict = {row["Оригинал (English)"]: row["Перевод (Russian)"] for row in edited_df if row["Оригинал (English)"]}
             new_content = json.dumps(updated_dict, ensure_ascii=False, indent=4)
             
@@ -510,10 +510,10 @@ def reset_state():
     st.session_state.current_glossary_cache = {}
 
 # --- Основной Интерфейс ---
-st.title("🧪 MSDS Translator — Premium AI Studio")
+st.title(" MSDS Translator — Premium AI Studio")
 
 # Разбиваем на две вкладки
-tab_main, tab_glossary = st.tabs(["🔄 Переводчик MSDS", "📚 Редактор глоссария"])
+tab_main, tab_glossary = st.tabs([" Переводчик MSDS", " Редактор глоссария"])
 
 with tab_main:
     st.sidebar.header("Параметры продукта")
@@ -553,7 +553,7 @@ with tab_main:
     st.caption("Автоматически сверяется с глоссарием на GitHub, добавляет новые заголовки и выравнивает текст.")
 
     # Исправлено: use_container_width=True заменено на width='stretch'
-    if st.button("🔧 Запустить интеллектуальный анализ", type="secondary", width='stretch'):
+    if st.button(" Запустить интеллектуальный анализ", type="secondary", width='stretch'):
         if st.session_state.raw_text:
             with st.spinner("Синхронизация с базой знаний Git и перевод неизвестных фраз..."):
                 st.session_state.current_glossary_cache = get_and_update_glossary(
@@ -574,7 +574,7 @@ with tab_main:
     st.caption("Документ собирается локально без повторных обращений к нейросети.")
 
     # Исправлено: use_container_width=True заменено на width='stretch'
-    if st.button("🚀 Собрать готовый документ", type="primary", width='stretch'):
+    if st.button(" Собрать готовый документ", type="primary", width='stretch'):
         if not st.session_state.current_glossary_cache:
             with st.spinner("Загрузка активного словаря..."):
                 st.session_state.current_glossary_cache = get_and_update_glossary(
