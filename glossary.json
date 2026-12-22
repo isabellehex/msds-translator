@@ -6652,5 +6652,12 @@
     "UN 3267 CORROSIVE LIQUID, BASIC, ORGANIC, N.O.S., 8, II": "UN 3267 КОРРОЗИОННАЯ ЖИДКОСТЬ, ОСНОВНАЯ, ОРГАНИЧЕСКАЯ, Н.У.К., 8, II",
     "UN 3267 CORROSIVE LIQUID, BASIC, ORGANIC, N.O.S., 8, II, (E)": "UN 3267 КОРРОЗИОННАЯ ЖИДКОСТЬ, ОСНОВНАЯ, ОРГАНИЧЕСКАЯ, Н.У.К., 8, II, (E)",
     "UN 3267 Corrosive liquid, basic, organic, n.o.s., 8, II": "UN 3267 Коррозионная жидкость, основная, органическая, н.у.к., 8, II",
-    "Water": "Вода"
+    "Water": "Вода",
+    "Ecological information": "Экологическая информация",
+    "Odour Threshold": "Порог запаха",
+    "Propylene Oxide": "Оксид пропилена",
+    "Propylene oxide": "Оксид пропилена",
+    "Toxicological information": "Токсикологическая информация",
+    "liquid": "жидкость",
+    "no": "нет"
 }
